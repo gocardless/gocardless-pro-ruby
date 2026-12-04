@@ -143,6 +143,72 @@ module GoCardlessPro
         Resources::Customer.new(unenvelope_body(response.body), response)
       end
 
+      # Submits the date of birth of a customer, in response to a
+      # `request_for_information_required`
+      # event. Only available to organisations enabled for this by GoCardless, and
+      # only with an API key.
+      # Returns the customer. Submitting again when a date of birth is already held
+      # for the
+      # customer also returns 200 and changes nothing, so the event can be handled
+      # idempotently.
+      #
+      # This fails with:
+      #
+      # -
+      # `date_of_birth_not_requested` if no date of birth has been requested for the
+      # customer, or
+      # the organisation is not enabled.
+      # -
+      # `date_of_birth_request_closed` if the request has finished (answered, expired
+      # or cancelled).
+      # -
+      # `validation_failed` if the date is in the future or before 1900-01-01.
+      # -
+      # an `invalid_api_usage` error (422) on `date_of_birth` if the date is not a
+      # valid ISO 8601
+      # calendar date (YYYY-MM-DD).
+      # -
+      # an `invalid_api_usage` error (400, invalid document structure) if the request
+      # contains any
+      # field other than `date_of_birth`.
+      # Example URL: /customers/:identity/date_of_birth
+      #
+      # @param identity       # Unique identifier, beginning with "CU".
+      # @param options [Hash] parameters as a hash, under a params key.
+      def submit_date_of_birth(identity, options = {})
+        path = sub_url('/customers/:identity/date_of_birth', {
+                         'identity' => identity,
+                       })
+
+        params = options.delete(:params) || {}
+        options[:params] = {}
+        options[:params]['data'] = params
+
+        options[:retry_failures] = false
+
+        begin
+          response = make_request(:post, path, options)
+
+          # Response doesn't raise any errors until #body is called
+          response.tap(&:body)
+        rescue InvalidStateError => e
+          if e.idempotent_creation_conflict?
+            case @api_service.on_idempotency_conflict
+            when :raise
+              raise IdempotencyConflict.new(e.error)
+            when :fetch
+              return get(e.conflicting_resource_id)
+            end
+          end
+
+          raise e
+        end
+
+        return if response.body.nil?
+
+        Resources::Customer.new(unenvelope_body(response.body), response)
+      end
+
       private
 
       # Unenvelope the response of the body using the service's `envelope_key`
