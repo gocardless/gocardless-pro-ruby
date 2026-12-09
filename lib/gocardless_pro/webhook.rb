@@ -98,6 +98,8 @@ module GoCardlessPro
       def signature_valid?(options = {})
         validate_options!(options)
 
+        return false if options[:signature_header].nil?
+
         computed_signature = OpenSSL::HMAC.hexdigest(OpenSSL::Digest.new('sha256'),
                                                      options[:webhook_endpoint_secret],
                                                      options[:request_body])
@@ -129,14 +131,20 @@ module GoCardlessPro
           raise ArgumentError, 'request_body must be provided and must be a string'
         end
 
-        unless options[:signature_header].is_a?(String)
-          raise ArgumentError, 'signature_header must be provided and must be a string'
+        # A missing `Webhook-Signature` header is nil. That is bad input from the sender
+        # rather than a programming error, so `.signature_valid?` treats it as invalid
+        unless options[:signature_header].nil? || options[:signature_header].is_a?(String)
+          raise ArgumentError, 'signature_header must be a string'
         end
 
-        return if options[:webhook_endpoint_secret].is_a?(String)
+        unless options[:webhook_endpoint_secret].is_a?(String)
+          raise ArgumentError, 'webhook_endpoint_secret must be provided and must be a ' \
+                               'string'
+        end
 
-        raise ArgumentError, 'webhook_endpoint_secret must be provided and must be a ' \
-                             'string'
+        return unless options[:webhook_endpoint_secret].empty?
+
+        raise ArgumentError, 'webhook_endpoint_secret must not be empty'
       end
     end
   end
