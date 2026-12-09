@@ -86,11 +86,55 @@ describe GoCardlessPro::Webhook do
                          'request_body must be provided and must be a string')
       end
     end
+
+    context 'when the signature header is missing' do
+      let(:signature_header) { nil }
+
+      it 'raises an InvalidSignatureError' do
+        expect { described_class.parse(options) }.
+          to raise_error(described_class::InvalidSignatureError)
+      end
+    end
+
+    context 'when the signature header is not a string' do
+      let(:signature_header) { 123 }
+
+      it 'raises an ArgumentError' do
+        expect { described_class.parse(options) }.
+          to raise_error(ArgumentError, 'signature_header must be a string')
+      end
+    end
+
+    context 'with an empty webhook endpoint secret' do
+      let(:webhook_endpoint_secret) { '' }
+
+      let(:signature_header) do
+        OpenSSL::HMAC.hexdigest(OpenSSL::Digest.new('sha256'), '', request_body)
+      end
+
+      it 'raises an ArgumentError rather than accepting a forged signature' do
+        expect { described_class.parse(options) }.
+          to raise_error(ArgumentError,
+                         'webhook_endpoint_secret must not be empty')
+      end
+    end
   end
 
   describe '.signature_valid?' do
     context 'when the signature in the header matches the computed signature' do
       specify { expect(described_class.signature_valid?(options)).to be(true) }
+    end
+
+    context 'when the signature header is missing' do
+      let(:signature_header) { nil }
+
+      specify { expect(described_class.signature_valid?(options)).to be(false) }
+    end
+
+    context 'when the signature header contains non-ASCII characters' do
+      let(:signature_header) { "caf\u00e9" }
+
+      specify { expect(described_class.signature_valid?(options)).to be(false) }
     end
 
     context "when the signature in the header doesn't match the computed signature" do
