@@ -39,6 +39,7 @@ module GoCardlessPro
     # use this API.
     class MandateImportEntry
       attr_reader :created_at
+      attr_reader :mandate_reference
       attr_reader :processing_errors
       attr_reader :record_identifier
 
@@ -49,6 +50,7 @@ module GoCardlessPro
 
         @created_at = object['created_at']
         @links = object['links']
+        @mandate_reference = object['mandate_reference']
         @processing_errors = object['processing_errors']
         @record_identifier = object['record_identifier']
         @response = response
