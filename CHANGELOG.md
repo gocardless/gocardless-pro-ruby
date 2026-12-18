@@ -1,6 +1,12 @@
 <!-- This file is generated, please add to it using `knope document-change` in the client-library-templates repo -->
 # Changelog
 
+## 4.29.0 (2026-12-18)
+
+### Features
+
+- Add `payment_held_for_screening` and `refund_held_for_screening` scenario simulators for testing the payer date of birth request flow in the sandbox
+
 ## 4.28.0 (2026-12-16)
 
 ### Features
