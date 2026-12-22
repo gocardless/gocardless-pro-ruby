@@ -1,6 +1,14 @@
 <!-- This file is generated, please add to it using `knope document-change` in the client-library-templates repo -->
 # Changelog
 
+## 4.29.1 (2026-12-22)
+
+### Fixes
+
+#### Custom rate limits on Outbound Payment endpoints lifted
+
+Outbound Payment POST endpoints no longer share a limit of 300 requests per minute, and the other Outbound Payment endpoints are no longer limited to 500 requests per minute. All of them follow the [default API rate limit](https://docs.gocardless.com/docs/api-reference/limits).
+
 ## 4.29.0 (2026-12-18)
 
 ### Features
