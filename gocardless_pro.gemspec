@@ -23,6 +23,6 @@ Gem::Specification.new do |spec|
 
   spec.add_development_dependency 'rspec', '~> 3.13.2'
   spec.add_development_dependency 'webmock', '~> 6.0.0'
-  spec.add_development_dependency 'rubocop', '~> 1.92.3'
+  spec.add_development_dependency 'rubocop', '~> 1.93.0'
   spec.add_development_dependency 'yard', '~> 0.9.47'
 end
