@@ -20,15 +20,11 @@ module GoCardlessPro
     #
     # Rate limiting
     #
-    # Two rate limits apply to the Outbound Payments APIs:
-    #
-    # - All POST Outbound Payment endpoints (create, withdraw, approve, cancel
-    # and etc.) share a single rate-limit group of 300 requests per minute. As
-    # initiating a payment typically requires two API calls (one to create the
-    # payment and one to approve it), this allows you to add approximately 150
-    # outbound payments per minute.
-    # - All remaining Outbound Payment endpoints are limited to 500 requests per
-    # minute.
+    # Outbound Payment endpoints are subject to the default API rate limit
+    # (https://docs.gocardless.com/docs/api-reference/limits) of 1,600 requests
+    # per minute. As initiating a payment typically takes two API calls (create
+    # and approve), this allows approximately 800 outbound payments per minute
+    # by default.
     class OutboundPayment
       attr_reader :amount
       attr_reader :created_at
